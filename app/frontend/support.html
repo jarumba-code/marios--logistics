@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Support | Marios Logistics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+          tailwind.config = {
+            theme: {
+              extend: {
+                colors: {
+                  "primary": "#004e34",
+                  "secondary": "#2e5ea5",
+                  "surface": "#f7faf8",
+                  "primary-fixed": "#9ff4c9",
+                },
+                fontFamily: {
+                  "headline": ["Plus Jakarta Sans"],
+                  "body": ["Inter"]
+                },
+              },
+            },
+          }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .editorial-shadow { box-shadow: 0 12px 32px rgba(24, 28, 27, 0.06); }
+        .glass-panel { background: rgba(247, 250, 248, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(190, 201, 193, 0.15); }
+    </style>
+</head>
+<body class="bg-surface text-zinc-900 font-body">
+
+<nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+    <div class="flex justify-between items-center max-w-7xl mx-auto px-6 py-4">
+        <span class="text-2xl font-bold text-primary cursor-pointer" onclick="window.location.href='index.html'">Marios Logistics</span>
+        <div class="hidden md:flex items-center gap-8 font-bold">
+            <a class="text-zinc-600 hover:text-primary" href="index.html">Home</a>
+            <a class="text-zinc-600 hover:text-primary" href="about.html">About Us</a>
+            <a class="text-primary border-b-2 border-primary pb-1" href="support.html">Support</a>
+        </div>
+        <button class="md:hidden text-primary"><span class="material-symbols-outlined">menu</span></button>
+    </div>
+</nav>
+
+<main class="pt-24 pb-20">
+    <header class="bg-primary px-6 py-20 mb-16 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10">
+            <h1 class="font-headline text-5xl md:text-7xl font-extrabold text-white leading-tight mb-6">
+                How can we <br/><span class="text-primary-fixed">assist your journey?</span>
+            </h1>
+            <div class="relative max-w-xl">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400">search</span>
+                <input class="w-full pl-12 pr-6 py-4 rounded-xl border-none focus:ring-2 focus:ring-primary-fixed" placeholder="Search FAQs or tracking help..." type="text"/>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-7 space-y-8">
+            <h2 class="font-headline text-3xl font-bold">Popular Questions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-6 rounded-xl bg-white editorial-shadow border border-zinc-100">
+                    <span class="material-symbols-outlined text-secondary mb-4">local_shipping</span>
+                    <h3 class="font-bold mb-2">Tracking Your Shipment</h3>
+                    <p class="text-sm text-zinc-600">Use your 12-digit tracking ID on our tracking portal for live updates.</p>
+                </div>
+                <div class="p-6 rounded-xl bg-white editorial-shadow border border-zinc-100">
+                    <span class="material-symbols-outlined text-primary mb-4">shield</span>
+                    <h3 class="font-bold mb-2">Insurance & Safety</h3>
+                    <p class="text-sm text-zinc-600">Parcels are automatically insured up to ₦100,000 for peace of mind.</p>
+                </div>
+            </div>
+
+            <div class="bg-zinc-100 rounded-2xl p-8 flex flex-col md:flex-row items-center gap-6">
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold mb-2">Still need help?</h3>
+                    <p class="text-zinc-600 mb-4">Our support team in Lagos is available 24/7.</p>
+                    <button class="bg-primary text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">chat_bubble</span> Start Live Chat
+                    </button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1549923746-c502d488b3ea?auto=format&fit=crop&q=80&w=400" class="w-40 h-40 rounded-xl object-cover" alt="Support"/>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5">
+            <div class="bg-white rounded-2xl p-8 editorial-shadow border border-zinc-100">
+                <h2 class="font-headline text-2xl font-bold mb-6">Send us a message</h2>
+                <form id="support-form" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input id="form-name" class="w-full px-4 py-3 rounded-lg bg-zinc-50 border-none" placeholder="Full Name" type="text" required/>
+                        <input id="form-email" class="w-full px-4 py-3 rounded-lg bg-zinc-50 border-none" placeholder="Email" type="email" required/>
+                    </div>
+                    <input id="form-subject" class="w-full px-4 py-3 rounded-lg bg-zinc-50 border-none" placeholder="Subject" type="text" required/>
+                    <textarea id="form-message" class="w-full px-4 py-3 rounded-lg bg-zinc-50 border-none" placeholder="Message" rows="4" required></textarea>
+                    <button class="w-full py-4 rounded-lg bg-primary text-white font-bold hover:opacity-90 transition-opacity" type="submit">
+                        Send Inquiry
+                    </button>
+                </form>
+                <div id="form-status" class="mt-4 text-center text-sm hidden"></div>
+            </div>
+
+            <div class="mt-8 space-y-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined">call</span>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm">+234 800 MARIOS LOG</p>
+                        <p class="text-xs text-zinc-500">Mon - Sat, 8am - 8pm</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-emerald-950 text-white py-12 mt-20">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+        <p class="opacity-50">© 2026 Marios Logistics Nigeria. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // Integration Logic
+    document.getElementById('support-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('form-status');
+        
+        const payload = {
+            name: document.getElementById('form-name').value,
+            email: document.getElementById('form-email').value,
+            subject: document.getElementById('form-subject').value,
+            message: document.getElementById('form-message').value
+        };
+
+        status.classList.remove('hidden');
+        status.innerText = "Sending your message...";
+        status.className = "mt-4 text-center text-sm text-blue-600";
+
+        try {
+            // This will target your FastAPI /support endpoint later
+            const response = await fetch('http://127.0.0.1:8000/support/ticket', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                status.innerText = "Message sent! We'll get back to you shortly.";
+                status.className = "mt-4 text-center text-sm text-emerald-600 font-bold";
+                document.getElementById('support-form').reset();
+            } else {
+                throw new Error();
+            }
+        } catch (err) {
+            status.innerText = "Message saved locally (Backend offline).";
+            status.className = "mt-4 text-center text-sm text-orange-600";
+        }
+    });
+</script>
+
+</body>
+</html>

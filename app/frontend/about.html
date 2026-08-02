@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>About Us | Marios Logistics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+          tailwind.config = {
+            theme: {
+              extend: {
+                colors: {
+                  "primary": "#004e34",
+                  "secondary": "#2e5ea5",
+                  "surface": "#f7faf8",
+                  "primary-fixed": "#9ff4c9",
+                },
+                fontFamily: {
+                  "headline": ["Plus Jakarta Sans"],
+                  "body": ["Inter"]
+                },
+              },
+            },
+          }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-effect { background: rgba(247, 250, 248, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(190, 201, 193, 0.15); }
+        .hero-gradient { background: linear-gradient(135deg, #004e34 0%, #006847 100%); }
+        .editorial-shadow { box-shadow: 0 12px 32px rgba(24, 28, 27, 0.06); }
+    </style>
+</head>
+<body class="antialiased bg-surface">
+
+<nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+    <div class="flex justify-between items-center max-w-7xl mx-auto px-6 py-4">
+        <span class="text-2xl font-bold text-primary cursor-pointer" onclick="window.location.href='index.html'">Marios Logistics</span>
+        <div class="hidden md:flex items-center gap-8 font-bold">
+            <a class="text-zinc-600 hover:text-primary" href="index.html">Home</a>
+            <a class="text-zinc-600 hover:text-primary" href="booking.html">Book Trip</a>
+            <a class="text-primary border-b-2 border-primary pb-1" href="about.html">About Us</a>
+        </div>
+        <button onclick="window.location.href='booking.html'" class="bg-primary text-white px-6 py-2 rounded-lg font-bold">Book Now</button>
+    </div>
+</nav>
+
+<main class="pt-24">
+    <section class="relative h-[500px] flex items-center overflow-hidden mb-20">
+        <div class="absolute inset-0 z-0">
+            <img class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1570126618983-dd757552a512?auto=format&fit=crop&q=80&w=2000" alt="About Hero"/>
+            <div class="absolute inset-0 bg-black/50"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 w-full text-center">
+            <h1 id="company-title" class="text-6xl md:text-8xl font-extrabold text-white leading-tight -tracking-widest mb-4">Redefining road travel.</h1>
+            <p class="text-xl text-white/90 font-light max-w-2xl mx-auto">Established 2024 • Kinetic Elegance in Motion</p>
+        </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 mb-24">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            <div class="md:col-span-5 space-y-8">
+                <h2 class="text-4xl md:text-5xl font-bold text-primary tracking-tight">Our Mission</h2>
+                <p id="mission-text" class="text-lg text-zinc-600 leading-relaxed">
+                    To bridge the gap between Nigerian cities through a transportation experience that honors the traveler. We believe that distance should never compromise dignity, and every journey should be as memorable as the destination.
+                </p>
+                <div class="pt-4 space-y-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-800">
+                            <span class="material-symbols-outlined">rocket_launch</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">Kinetic Expansion</h4>
+                            <p class="text-sm text-zinc-500">Connecting 36 states with premium connectivity.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800">
+                            <span class="material-symbols-outlined">eco</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">Sustainable Motion</h4>
+                            <p class="text-sm text-zinc-500">Investing in green fleet technology.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-span-7">
+                <div class="rounded-xl overflow-hidden editorial-shadow">
+                    <img class="w-full h-[500px] object-cover" src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=1000" alt="Fleet"/>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="bg-emerald-950 text-white py-16">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+        <p class="text-emerald-200/50 mb-4">© 2026 Marios Logistics Nigeria.</p>
+        <div id="backend-sync" class="text-[10px] uppercase tracking-widest opacity-30">Status: Local Content Active</div>
+    </div>
+</footer>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    async function loadCompanyInfo() {
+        const syncStatus = document.getElementById('backend-sync');
+        try {
+            // We will create this 'GET /company/info' endpoint in the next step
+            const response = await fetch(`${API_URL}/admin/settings`);
+            if (response.ok) {
+                const data = await response.json();
+                
+                // If the backend has specific info, we update the page
+                if (data.mission_statement) {
+                    document.getElementById('mission-text').innerText = data.mission_statement;
+                    syncStatus.innerText = "Status: Backend Sync Complete";
+                }
+            }
+        } catch (error) {
+            console.log("No custom backend info found, using default content.");
+        }
+    }
+
+    window.onload = loadCompanyInfo;
+</script>
+
+</body>
+</html>

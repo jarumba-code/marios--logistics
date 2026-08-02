@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mario Admin | Control Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* This ensures the print looks professional */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0; }
+            .bg-slate-800, .bg-slate-900 { 
+                border: 1px solid #eee !important; 
+                background: white !important; 
+                color: black !important; 
+                box-shadow: none !important;
+            }
+            .text-blue-500, .text-blue-400, .text-green-400 { color: black !important; font-weight: bold; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-6 relative">
+    
+    <!-- NEW: Notification container -->
+    <div id="notification-container" class="fixed top-6 right-6 z-50 space-y-3"></div>
+
+    <div class="max-w-7xl mx-auto space-y-10">
+        <div class="flex justify-between items-center bg-slate-800 p-6 rounded-3xl border border-slate-700">
+            <h1 class="text-2xl font-black italic text-blue-500 underline">MARIO'S LOGISTICS ADMIN</h1>
+            <div class="flex gap-3 no-print items-center">
+                <div id="ws-status" class="w-3 h-3 rounded-full bg-red-500 mr-2 shadow-[0_0_8px_rgba(239,68,68,0.6)]" title="Live Updates Disconnected"></div>
+                <button onclick="window.print()" class="bg-white text-slate-900 px-4 py-2 rounded-xl text-xs font-bold uppercase hover:bg-slate-200">Print Report</button>
+                <button onclick="window.location.reload()" class="bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold uppercase">Refresh</button>
+                <button onclick="exportData()" class="bg-blue-600 px-4 py-2 rounded-xl text-xs font-bold uppercase">Export CSV</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 border-l-4 border-l-green-500">
+                <p class="text-[10px] text-slate-500 font-bold uppercase">Today's Revenue</p>
+                <h3 id="money-today" class="text-2xl font-black text-green-400">₦0</h3>
+            </div>
+            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 border-l-4 border-l-blue-500">
+                <p class="text-[10px] text-slate-500 font-bold uppercase">Monthly Revenue</p>
+                <h3 id="money-month" class="text-2xl font-black text-blue-400">₦0</h3>
+            </div>
+            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 border-l-4 border-l-white">
+                <p class="text-[10px] text-slate-500 font-bold uppercase">Total Lifetime</p>
+                <h3 id="money-total" class="text-2xl font-black text-white">₦0</h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="space-y-6 no-print">
+                <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700">
+                    <h2 class="font-bold text-lg mb-4">Add New Ride</h2>
+                    <form onsubmit="addTrip(event)" class="space-y-3">
+                        <input id="t-origin" placeholder="Origin (e.g Lagos)" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm">
+                        <input id="t-dest" placeholder="Destination" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm">
+                        <input id="t-date" type="date" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm">
+                        <select id="t-bus" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm">
+                            <option value="Executive">Executive</option>
+                            <option value="Standard">Standard</option>
+                        </select>
+                        <input id="t-seats" type="number" placeholder="Total Seats" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm">
+                        <input id="t-price" type="number" placeholder="Price (₦)" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm">
+                        <button type="submit" class="w-full bg-blue-600 py-3 rounded-xl font-bold uppercase text-xs hover:bg-blue-500">Create Ride</button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700">
+                    <h2 class="font-bold text-sm uppercase text-slate-500 mb-4">Available Rides</h2>
+                    <div id="trips-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-slate-800 p-4 rounded-3xl border border-slate-700 no-print">
+                    <input type="text" id="admin-search" onkeyup="filterBookings()" placeholder="🔍 Search passenger name or ref code..." class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm outline-none focus:border-blue-500 transition-all">
+                </div>
+
+                <div class="bg-slate-800 rounded-3xl border border-slate-700 overflow-hidden shadow-xl">
+                    <div class="p-6 border-b border-slate-700 bg-slate-800/50 flex justify-between items-center">
+                        <h2 class="font-bold text-lg">Current Bookings</h2>
+                        <span id="booking-count" class="text-[10px] bg-blue-900 text-blue-300 px-2 py-1 rounded-full font-bold">0 TOTAL</span>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-900/50 text-[10px] uppercase text-slate-500">
+                            <tr>
+                                <th class="p-4">Ref</th>
+                                <th class="p-4">Passenger</th>
+                                <th class="p-4">Route</th>
+                                <th class="p-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 no-print">
+                    <h2 class="font-bold text-lg mb-4">Bank Details</h2>
+                    <form onsubmit="updateBank(event)" class="grid grid-cols-3 gap-4">
+                        <input id="b-name" placeholder="Bank Name" class="bg-slate-900 p-3 rounded-xl text-xs border border-slate-700">
+                        <input id="b-num" placeholder="Acc Number" class="bg-slate-900 p-3 rounded-xl text-xs border border-slate-700">
+                        <button class="bg-green-700 hover:bg-green-600 text-xs font-bold rounded-xl transition-all">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+        const WS_URL = "ws://127.0.0.1:8000/ws/admin";
+        const TOKEN = "Collins3691@";
+
+        // NEW: WebSocket Logic
+        let ws;
+        function connectWebSocket() {
+            ws = new WebSocket(WS_URL);
+            
+            ws.onopen = () => {
+                const indicator = document.getElementById('ws-status');
+                if(indicator) {
+                    indicator.classList.remove('bg-red-500', 'shadow-[0_0_8px_rgba(239,68,68,0.6)]');
+                    indicator.classList.add('bg-green-500', 'shadow-[0_0_8px_rgba(34,197,94,0.6)]');
+                    indicator.title = "Connected to Live Updates";
+                }
+            };
+            
+            ws.onclose = () => {
+                const indicator = document.getElementById('ws-status');
+                if(indicator) {
+                    indicator.classList.remove('bg-green-500', 'shadow-[0_0_8px_rgba(34,197,94,0.6)]');
+                    indicator.classList.add('bg-red-500', 'shadow-[0_0_8px_rgba(239,68,68,0.6)]');
+                    indicator.title = "Live Updates Disconnected - Retrying...";
+                }
+                setTimeout(connectWebSocket, 10000); // Reconnect every 10s
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if(data.type === 'new_booking') {
+                    showNotification(`New Booking: ${data.name}`, `Route: ${data.route} | Ref: ${data.ref_code}`);
+                    loadAll(); // Refresh table
+                }
+            };
+        }
+
+        function showNotification(title, message) {
+            const container = document.getElementById('notification-container');
+            if(!container) return;
+            
+            const notif = document.createElement('div');
+            notif.className = "bg-slate-800 border-l-4 border-l-blue-500 p-4 rounded-xl shadow-2xl transform transition-all duration-500 opacity-0 translate-y-[-20px] max-w-sm w-[300px]";
+            notif.innerHTML = `
+                <h4 class="font-bold text-blue-400 text-sm truncate">${title}</h4>
+                <p class="text-xs text-slate-300 mt-1 truncate">${message}</p>
+            `;
+            
+            container.appendChild(notif);
+            
+            // Animate in
+            setTimeout(() => {
+                notif.classList.remove('opacity-0', 'translate-y-[-20px]');
+            }, 10);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                notif.classList.add('opacity-0', 'translate-y-[-20px]');
+                setTimeout(() => notif.remove(), 500);
+            }, 5000);
+        }
+
+        // NEW: Search Filter Logic
+        function filterBookings() {
+            const input = document.getElementById('admin-search').value.toUpperCase();
+            const rows = document.getElementById('bookings-tbody').getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                const text = rows[i].innerText.toUpperCase();
+                rows[i].style.display = text.indexOf(input) > -1 ? "" : "none";
+            }
+        }
+
+        // NEW: Load Financial Data
+        async function loadFinance() {
+            try {
+                const res = await fetch(`${API}/admin/finance-report?token=${TOKEN}`);
+                const data = await res.json();
+                document.getElementById('money-today').innerText = `₦${data.daily.toLocaleString()}`;
+                document.getElementById('money-month').innerText = `₦${data.monthly.toLocaleString()}`;
+                document.getElementById('money-total').innerText = `₦${data.total.toLocaleString()}`;
+            } catch (e) { console.log("Finance error"); }
+        }
+
+        let lastBookingsCache = "";
+        let lastTripsCache = "";
+
+        async function loadAll() {
+            try {
+                // Load Bookings
+                const bRes = await fetch(`${API}/admin/all-bookings?token=${TOKEN}`);
+                const bookings = await bRes.json();
+                const bookingsString = JSON.stringify(bookings);
+                
+                if (bookingsString !== lastBookingsCache) {
+                    // Check for new bookings to notify
+                    if (lastBookingsCache !== "") {
+                        const oldBookings = JSON.parse(lastBookingsCache);
+                        if (bookings.length > oldBookings.length) {
+                            const newBooking = bookings[0]; // Assuming newest is first
+                            showNotification(`New Booking: ${newBooking.first_name}`, `Route: ${newBooking.origin} to ${newBooking.destination} | Ref: ${newBooking.ref_code}`);
+                        }
+                    }
+                    lastBookingsCache = bookingsString;
+
+                    document.getElementById('booking-count').innerText = `${bookings.length} TOTAL`;
+                    document.getElementById('bookings-tbody').innerHTML = bookings.map(b => `
+                        <tr class="border-b border-slate-700/50 hover:bg-slate-700/20 transition-all">
+                            <td class="p-4 font-mono text-blue-400 text-xs">
+                                ${b.ref_code}
+                                <div class="text-[9px] text-slate-500">${b.ticket_number || ''}</div>
+                            </td>
+                            <td class="p-4 font-bold uppercase text-xs">
+                                ${b.first_name} ${b.last_name}
+                                <div class="font-normal text-slate-500 text-[10px] lowercase">${b.phone}</div>
+                            </td>
+                            <td class="p-4 text-xs font-medium">
+                                ${b.origin} ➔ ${b.destination}
+                                <div class="text-[9px] text-slate-500">${b.travel_date}</div>
+                            </td>
+                            <td class="p-4 text-right">
+                                ${b.status === 'pending' ? `<button onclick="approve('${b.ref_code}')" class="bg-green-600 hover:bg-green-500 text-[10px] px-3 py-1.5 rounded-lg font-bold uppercase shadow-lg shadow-green-900/20">Approve</button>` : `<span class="text-green-500 font-black text-[10px] bg-green-900/20 px-2 py-1 rounded">✔ CONFIRMED</span>`}
+                            </td>
+                        </tr>
+                    `).join('');
+                    
+                    // Re-apply search filter if one is active
+                    filterBookings();
+                }
+
+                // Load Trips (WITH SEAT COUNTER)
+                const tRes = await fetch(`${API}/trips`);
+                const trips = await tRes.json();
+                const tripsString = JSON.stringify(trips);
+
+                if (tripsString !== lastTripsCache) {
+                    lastTripsCache = tripsString;
+                    document.getElementById('trips-list').innerHTML = trips.map(t => `
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 group">
+                            <div class="flex justify-between items-start">
+                                <div class="text-[10px]">
+                                    <p class="font-black uppercase text-blue-400">${t.origin} ➔ ${t.destination}</p>
+                                    <p class="text-slate-500 mt-1">${t.travel_date} | ₦${t.price.toLocaleString()}</p>
+                                </div>
+                                <button onclick="deleteTrip(${t.id})" class="text-slate-600 hover:text-red-500 font-bold transition-all">×</button>
+                            </div>
+                            <div class="mt-2 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-600" style="width: ${(t.seats_left / t.total_seats) * 100}%"></div>
+                            </div>
+                            <p class="text-[9px] mt-1 text-slate-500 font-bold">${t.seats_left} seats left of ${t.total_seats}</p>
+                        </div>
+                    `).join('');
+                }
+                
+                loadFinance();
+            } catch (error) {
+                console.error("Failed to load admin data:", error);
+                // Only show error if we haven't loaded data before
+                if (lastBookingsCache === "") {
+                    document.getElementById('bookings-tbody').innerHTML = `
+                        <tr><td colspan="4" class="p-8 text-center text-slate-500">
+                            ⚠ Could not connect to server. Is FastAPI running on port 8000?
+                        </td></tr>`;
+                }
+            }
+        }
+
+        async function addTrip(e) {
+            e.preventDefault();
+            const payload = {
+                origin: document.getElementById('t-origin').value,
+                destination: document.getElementById('t-dest').value,
+                travel_date: document.getElementById('t-date').value,
+                bus_type: document.getElementById('t-bus').value,
+                total_seats: parseInt(document.getElementById('t-seats').value),
+                price: parseFloat(document.getElementById('t-price').value)
+            };
+            const res = await fetch(`${API}/admin/create-trip?token=${TOKEN}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            if(res.ok) { alert("Trip Added!"); loadAll(); e.target.reset(); }
+        }
+
+        async function approve(ref) {
+            const res = await fetch(`${API}/admin/approve/${ref}?token=${TOKEN}`, { method: 'POST' });
+            if(res.ok) { loadAll(); }
+        }
+
+        async function deleteTrip(id) {
+            if(!confirm("Delete this ride?")) return;
+            const res = await fetch(`${API}/admin/delete-trip/${id}?token=${TOKEN}`, { method: 'DELETE' });
+            if(res.ok) loadAll();
+        }
+
+        async function updateBank(e) {
+            e.preventDefault();
+            const payload = { bank_name: document.getElementById('b-name').value, account_number: document.getElementById('b-num').value, account_name: "MARIO ADMIN" };
+            const res = await fetch(`${API}/admin/update-bank?token=${TOKEN}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            if(res.ok) alert("Bank Updated Successfully");
+        }
+
+        function exportData() { window.location.href = `${API}/admin/export-bookings?token=${TOKEN}`; }
+
+        // Start initialization
+        loadAll();
+        connectWebSocket();
+        
+        // Aggressive polling: Automatically refresh bookings every 1 second without a page reload
+        setInterval(loadAll, 1000);
+    </script>
+</body>
+</html>

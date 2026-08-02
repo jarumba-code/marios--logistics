@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Awaiting Confirmation | Marios Logistics</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#004e34",
+              "secondary": "#2e5ea5",
+              "surface": "#f7faf8",
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"]
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        @keyframes orbit {
+            0% { transform: rotate(0deg) translateX(24px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(24px) rotate(-360deg); }
+        }
+        .kinetic-dot { animation: orbit 2s linear infinite; }
+        .kinetic-dot-delayed { animation: orbit 2s linear infinite; animation-delay: -1s; }
+    </style>
+</head>
+<body class="bg-surface font-body text-zinc-900 min-h-screen flex flex-col">
+
+<nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+    <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+        <div class="text-2xl font-bold text-primary tracking-tight">Marios Logistics</div>
+        <div class="hidden md:flex items-center space-x-8 font-bold text-zinc-500">
+            <a href="index.html">Schedules</a>
+            <a class="text-primary border-b-2 border-primary" href="#">My Bookings</a>
+            <a href="support.html">Support</a>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-grow flex items-center justify-center px-6 pt-24 pb-12">
+    <div class="max-w-3xl w-full">
+        <div class="relative overflow-hidden rounded-[2rem] bg-white border border-zinc-100 p-8 md:p-16 text-center shadow-xl">
+            
+            <div class="relative flex justify-center mb-12">
+                <div class="w-24 h-24 rounded-full border-2 border-zinc-100 flex items-center justify-center">
+                    <div class="absolute w-3 h-3 bg-primary rounded-full kinetic-dot"></div>
+                    <div class="absolute w-3 h-3 bg-secondary rounded-full kinetic-dot-delayed"></div>
+                    <div class="w-12 h-12 rounded-full bg-zinc-50 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary text-3xl">sync</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative space-y-6">
+                <h1 class="font-headline text-4xl md:text-5xl font-extrabold text-primary tracking-tight">
+                    Awaiting Confirmation
+                </h1>
+                <p class="text-zinc-500 max-w-md mx-auto leading-relaxed">
+                    We are verifying your transfer. Please do not close this window while we secure your seat on the executive coach.
+                </p>
+            </div>
+
+            <div class="mt-12 inline-flex flex-col items-center bg-zinc-50 px-10 py-6 rounded-2xl border border-zinc-100">
+                <span class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2 font-bold">Verification Window</span>
+                <div id="countdown" class="font-headline text-5xl font-bold text-secondary tracking-tighter tabular-nums">
+                    15:00
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-12 text-left">
+                <div class="bg-zinc-50 p-6 rounded-xl flex items-start gap-4">
+                    <span class="material-symbols-outlined text-primary">receipt_long</span>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase">Reference</p>
+                        <p id="ref-code" class="font-bold">ML-99203-TX</p>
+                    </div>
+                </div>
+                <div class="bg-zinc-50 p-6 rounded-xl flex items-start gap-4">
+                    <span class="material-symbols-outlined text-secondary">payments</span>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase">Amount Paid</p>
+                        <p id="amount-display" class="font-bold">₦42,500.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 flex items-center justify-center gap-2 text-zinc-400 text-sm">
+                <span class="material-symbols-outlined text-sm">info</span>
+                <span>Confirmation will be sent to your email automatically.</span>
+            </div>
+        </div>
+
+        <p class="text-center mt-8 text-zinc-500 font-medium">
+            Having trouble? <a class="text-secondary hover:underline" href="support.html">Contact fleet support</a>
+        </p>
+    </div>
+</main>
+
+<footer class="w-full mt-auto bg-primary text-white py-8 text-center text-sm opacity-90">
+    <p>© 2026 Marios Logistics Nigeria. Kinetic Elegance in Motion.</p>
+</footer>
+
+<script>
+    // Read booking data from localStorage (set by booking.html)
+    const bookingResult = JSON.parse(localStorage.getItem('bookingResult') || '{}');
+    const REF_CODE = bookingResult.ref_code || "UNKNOWN";
+    const API_URL = "http://127.0.0.1:8000";
+
+    // Display the ref code and amount on the page
+    document.getElementById('ref-code').innerText = REF_CODE;
+    if (bookingResult.amount) {
+        document.getElementById('amount-display').innerText = `₦${Number(bookingResult.amount).toLocaleString()}.00`;
+    }
+
+    // 1. Countdown Logic (15 minutes)
+    let timeLimit = 15 * 60;
+    const display = document.querySelector('#countdown');
+
+    const timerInterval = setInterval(() => {
+        let minutes = Math.floor(timeLimit / 60);
+        let seconds = timeLimit % 60;
+
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+
+        display.textContent = `${minutes}:${seconds}`;
+
+        if (--timeLimit < 0) {
+            clearInterval(timerInterval);
+            clearInterval(statusTimer);
+            display.textContent = "EXPIRED";
+            display.classList.add('text-red-600');
+            alert("Verification window expired. Please contact support if you have already paid.");
+        }
+    }, 1000);
+
+    // 2. Poll for admin approval every 10 seconds
+    function checkBookingStatus() {
+        if (REF_CODE === "UNKNOWN") return;
+
+        fetch(`${API_URL}/verify-status/${REF_CODE}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'confirmed') {
+                    clearInterval(statusTimer);
+                    clearInterval(timerInterval);
+
+                    // Fetch full ticket data for the ticket page
+                    fetch(`${API_URL}/status/${REF_CODE}`)
+                        .then(r => r.json())
+                        .then(ticketData => {
+                            localStorage.setItem('confirmedTicket', JSON.stringify(ticketData));
+                            window.location.href = "ticket.html";
+                        })
+                        .catch(() => {
+                            window.location.href = "ticket.html";
+                        });
+                }
+            })
+            .catch(error => console.log("Waiting for admin approval..."));
+    }
+
+    // Start polling
+    const statusTimer = setInterval(checkBookingStatus, 10000);
+    checkBookingStatus(); // Run once immediately
+</script>
+</body>
+</html>

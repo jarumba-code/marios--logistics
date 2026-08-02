@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Your Ticket | Marios Logistics</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#004e34",
+              "secondary": "#2e5ea5",
+              "surface": "#f7faf8",
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"]
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        @media print {
+            .no-print { display: none; }
+            body { background: white; }
+            .ticket-card { box-shadow: none; border: 1px solid #e5e7eb; }
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-zinc-900 min-h-screen pb-12">
+
+<nav class="no-print fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+    <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+        <div class="text-2xl font-bold text-primary tracking-tight">Marios Logistics</div>
+        <button onclick="window.print()" class="bg-primary text-white px-6 py-2 rounded-xl font-bold flex items-center gap-2 hover:opacity-90 transition-all">
+            <span class="material-symbols-outlined text-sm">print</span> Print Ticket
+        </button>
+    </div>
+</nav>
+
+<main class="pt-32 px-6 flex justify-center">
+    <div class="max-w-2xl w-full">
+        <div class="no-print text-center mb-10">
+            <div class="w-16 h-16 bg-emerald-100 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-3xl">check_circle</span>
+            </div>
+            <h1 class="font-headline text-3xl font-extrabold text-primary">Booking Confirmed!</h1>
+            <p class="text-zinc-500">Your kinetic journey is ready. Please present this ticket at the terminal.</p>
+        </div>
+
+        <div class="ticket-card bg-white rounded-[2rem] overflow-hidden shadow-2xl border border-zinc-100 relative">
+            <div class="bg-primary p-8 text-white flex justify-between items-center">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.2em] opacity-70">Official Boarding Pass</p>
+                    <h2 class="text-2xl font-black font-headline italic">MARIOS</h2>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-[0.2em] opacity-70">Reference</p>
+                    <p id="display-ref" class="font-bold text-lg">ML-99203-TX</p>
+                </div>
+            </div>
+
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-10">
+                    <div class="text-left">
+                        <p class="text-xs font-bold text-zinc-400 uppercase mb-1">From</p>
+                        <h3 id="origin-city" class="text-3xl font-black text-primary">LAG</h3>
+                        <p class="text-sm font-medium">Lagos (Berger)</p>
+                    </div>
+                    <div class="flex-1 px-8 flex flex-col items-center">
+                        <span class="material-symbols-outlined text-zinc-300 text-4xl">directions_bus</span>
+                        <div class="w-full border-t-2 border-dashed border-zinc-200 mt-2"></div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-zinc-400 uppercase mb-1">To</p>
+                        <h3 id="dest-city" class="text-3xl font-black text-primary">ABJ</h3>
+                        <p class="text-sm font-medium">Abuja (Utako)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-8 py-8 border-y border-zinc-100">
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Date</p>
+                        <p id="travel-date" class="font-bold">24 Oct, 2026</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Departure</p>
+                        <p class="font-bold">07:30 AM</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Seat</p>
+                        <p class="font-bold text-secondary text-lg">A12 (Window)</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Passenger</p>
+                        <p id="passenger-name" class="font-bold">Power Ekpenyong</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Class</p>
+                        <p class="font-bold">Executive Coach</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">Status</p>
+                        <p id="ticket-ref" class="text-emerald-600 font-black">VERIFIED</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-zinc-500 text-xs font-medium">
+                            <span class="material-symbols-outlined text-sm">info</span>
+                            Arrive 30 mins before departure.
+                        </div>
+                        <div class="flex items-center gap-2 text-zinc-500 text-xs font-medium">
+                            <span class="material-symbols-outlined text-sm">luggage</span>
+                            Max 20kg per passenger.
+                        </div>
+                    </div>
+                    <div class="p-2 border-2 border-zinc-100 rounded-xl">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=ML-99203-TX" alt="QR Code" class="w-20 h-20 opacity-80"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative h-6 bg-zinc-50 border-t border-dashed border-zinc-200">
+                <div class="absolute -left-3 -top-3 w-6 h-6 bg-surface rounded-full"></div>
+                <div class="absolute -right-3 -top-3 w-6 h-6 bg-surface rounded-full"></div>
+            </div>
+        </div>
+
+        <div class="no-print mt-10 text-center">
+            <a href="index.html" class="text-primary font-bold hover:underline flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">arrow_back</span> Return to Home
+            </a>
+        </div>
+    </div>
+</main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Pull the data we saved from the Confirmation Page
+            const ticketData = JSON.parse(localStorage.getItem('confirmedTicket'));
+    
+            if (ticketData) {
+                // 2. Update the HTML elements with real data
+                document.getElementById('passenger-name').textContent = ticketData.name;
+                document.getElementById('ticket-ref').textContent = ticketData.ticket_number;
+                document.getElementById('display-ref').textContent = ticketData.ticket_number;
+                document.getElementById('travel-date').textContent = ticketData.date;
+                
+                // 3. Update the Route
+                const routeParts = ticketData.route.split(' to ');
+                if (routeParts.length === 2) {
+                    document.getElementById('origin-city').textContent = routeParts[0];
+                    document.getElementById('dest-city').textContent = routeParts[1];
+                }
+    
+                // 4. Update the QR Code to match the real Ticket Number
+                const qrImg = document.querySelector('img[alt="QR Code"]');
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${ticketData.ticket_number}`;
+            } else {
+                // Fallback: If no data is found, redirect back to home
+                console.error("No ticket data found in storage.");
+            }
+        });
+    </script>
+
+</body>
+</html>
