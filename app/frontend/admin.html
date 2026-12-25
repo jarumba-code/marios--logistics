@@ -112,9 +112,16 @@
     </div>
 
     <script>
-        const API = window.location.origin;
-        const WS_PROTOCOL = window.location.protocol === "https:" ? "wss:" : "ws:";
-        const WS_URL = `${WS_PROTOCOL}//${window.location.host}/ws/admin`;
+        // admin.html may be opened locally or served separately from the API.
+        // Use the current host with the backend's configured port; override this
+        // through the API_BASE_URL meta tag when deploying to another host/port.
+        const configuredApiBase = document.querySelector('meta[name="api-base-url"]')?.content;
+        const apiHost = window.location.hostname || "127.0.0.1";
+        const apiProtocol = window.location.protocol === "https:" ? "https:" : "http:";
+        const API = (configuredApiBase || `${apiProtocol}//${apiHost}:8000`).replace(/\/$/, "");
+        const WS_PROTOCOL = API.startsWith("https:") ? "wss:" : "ws:";
+        const WS_HOST = API.replace(/^https?:\/\//, "");
+        const WS_URL = `${WS_PROTOCOL}//${WS_HOST}/ws/admin`;
         // The administrator enters the token at runtime. Never embed credentials in static assets.
         const TOKEN = window.prompt("Enter your admin access token") || "";
 
