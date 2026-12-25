@@ -1,34 +1,60 @@
 # Mario's Logistics Backend
 
-FastAPI + MySQL + WebSockets backend for Mario's Logistics.
+FastAPI backend for bookings, trip administration and shipment tracking. It uses SQLAlchemy for persistence and WebSockets for live admin notifications.
 
-## Setup & Running Locally
+## Requirements
 
-1. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   # On macOS/Linux: source venv/bin/activate
-   # On Windows: venv\Scripts\activate
-   ```
+- Python 3.10 or newer
+- A database configured for the SQLAlchemy engine in `app/database.py`
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Local setup
 
-3. Start the backend server:
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
+```bash
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
 
-## Mobile Network Testing
+pip install -r requirements.txt
+```
 
-To test the WebSockets and APIs from a mobile device on the same network:
+Copy the example environment file and set a unique admin token:
 
-1. Ensure the server is started with `--host 0.0.0.0` as shown above.
-2. Ensure your backend machine's local IP address is `10.71.204.236`.
-3. Connect your mobile device to the **same Wi-Fi network** as your backend server.
-4. Open the `mobile_test.html` file on your mobile browser (or host it locally) and it will automatically attempt to connect to:
-   `ws://10.71.204.236:8000/ws`
+```bash
+cp .env.example .env
+```
 
-You can use the test interface to send sample JSON payloads and monitor the connection status.
+On Windows PowerShell, use `Copy-Item .env.example .env` instead. Generate a long random `ADMIN_TOKEN` locally; do not reuse a password or commit the value. Set `CORS_ALLOWED_ORIGINS` to a comma-separated allowlist containing only the exact frontend origins you trust.
+
+Run the API from the repository root:
+
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+For access from another device on your own network, bind to `0.0.0.0` and use the server's current LAN address in the client configuration. Do not hardcode a machine-specific IP in source or documentation.
+
+## Admin API authentication
+
+Admin routes require the `X-Admin-Token` HTTP header. Tokens are no longer accepted in URL query parameters, because URLs are commonly recorded in browser history, access logs and monitoring systems.
+
+Example:
+
+```http
+X-Admin-Token: <your-local-admin-token>
+```
+
+If `ADMIN_TOKEN` is missing, admin requests fail closed with a service configuration error. Configure the same token in your trusted admin client using its secret-management mechanism.
+
+## Security notes
+
+- Keep `.env` out of version control.
+- Rotate any credential that has ever been committed or shared.
+- Use HTTPS in deployed environments.
+- Configure CORS with exact trusted origins; do not use a wildcard in production.
+- The shipment routes and admin WebSocket currently require a separate authorization review before this service should be considered production-ready.
+
+## API documentation
+
+When running locally, FastAPI serves interactive API documentation at `/docs`.
