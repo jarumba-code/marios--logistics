@@ -48,7 +48,7 @@ class ConnectionManager:
         self.active_connections: list[WebSocket] = []
 
     async def connect(self, websocket: WebSocket):
-        await websocket.accept()
+        # The endpoint authenticates the socket before registering it here.
         self.active_connections.append(websocket)
 
     def disconnect(self, websocket: WebSocket):
@@ -170,8 +170,18 @@ def verify_admin(token: Optional[str] = None) -> str:
 
 @app.websocket("/ws/admin")
 async def websocket_admin_endpoint(websocket: WebSocket):
-    await manager.connect(websocket)
+    await websocket.accept()
     try:
+        # Browser WebSocket APIs cannot set arbitrary authorization headers.
+        # Authenticate using the first message, before registering the socket.
+        token = await websocket.receive_text()
+        try:
+            verify_admin(token)
+        except HTTPException:
+            await websocket.close(code=1008, reason="Unauthorized")
+            return
+
+        await manager.connect(websocket)
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
