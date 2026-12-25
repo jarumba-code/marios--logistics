@@ -37,6 +37,14 @@ For access from another device on your own network, bind to `0.0.0.0` and use th
 
 ## Admin API authentication
 
+For local admin-page testing, serve the static page from an allowed local origin:
+
+```bash
+python -m http.server 8080 --directory app/frontend
+```
+
+Then open `http://localhost:8080/admin.html`. The API uses port 8000 by default. Set `CORS_ALLOWED_ORIGINS` to the exact admin-page origin if you use a different host or port.
+
 Admin routes require the `X-Admin-Token` HTTP header. The admin page asks the operator for the token at runtime; it is not embedded in the static HTML or stored in the URL. Tokens are no longer accepted in URL query parameters, because URLs are commonly recorded in browser history, access logs and monitoring systems.
 
 The admin WebSocket authenticates with the token as its first message before the server registers the connection. Do not send the token in the WebSocket URL.
