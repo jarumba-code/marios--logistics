@@ -1,0 +1,65 @@
+name: Python syntax validation
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "requirements.txt"
+      - ".github/workflows/python-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "requirements.txt"
+      - ".github/workflows/python-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile application modules
+        run: python -m compileall -q app
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate admin page JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("app/frontend/admin.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, flags=re.IGNORECASE)
+          inline = [script for script in scripts if script.strip()]
+          if len(inline) != 1:
+              raise SystemExit(f"Expected one inline admin script, found {len(inline)}")
+          Path("/tmp/admin-inline.js").write_text(inline[0], encoding="utf-8")
+          PY
+          node --check /tmp/admin-inline.js
+
+      - name: Ensure admin credential is not embedded in client source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          html = Path("app/frontend/admin.html").read_text(encoding="utf-8")
+          backend = Path("app/main.py").read_text(encoding="utf-8")
+          forbidden = ("Collins3691@", "?token=")
+          for marker in forbidden:
+              if marker in html or marker in backend:
+                  raise SystemExit(f"Forbidden credential pattern found: {marker}")
+          PY

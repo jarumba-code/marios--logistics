@@ -112,9 +112,29 @@
     </div>
 
     <script>
-        const API = "http://127.0.0.1:8000";
-        const WS_URL = "ws://127.0.0.1:8000/ws/admin";
-        const TOKEN = "Collins3691@";
+        // admin.html may be opened locally or served separately from the API.
+        // Use the current host with the backend's configured port; override this
+        // through the API_BASE_URL meta tag when deploying to another host/port.
+        const configuredApiBase = document.querySelector('meta[name="api-base-url"]')?.content;
+        const apiHost = window.location.hostname || "127.0.0.1";
+        const apiProtocol = window.location.protocol === "https:" ? "https:" : "http:";
+        const API = (configuredApiBase || `${apiProtocol}//${apiHost}:8000`).replace(/\/$/, "");
+        const WS_PROTOCOL = API.startsWith("https:") ? "wss:" : "ws:";
+        const WS_HOST = API.replace(/^https?:\/\//, "");
+        const WS_URL = `${WS_PROTOCOL}//${WS_HOST}/ws/admin`;
+        // The administrator enters the token at runtime. Never embed credentials in static assets.
+        const TOKEN = window.prompt("Enter your admin access token") || "";
+
+        async function adminFetch(url, options = {}) {
+            if (!TOKEN) throw new Error("Admin access token is required.");
+            return fetch(url, {
+                ...options,
+                headers: {
+                    ...(options.headers || {}),
+                    "X-Admin-Token": TOKEN
+                }
+            });
+        }
 
         // NEW: WebSocket Logic
         let ws;
@@ -122,6 +142,7 @@
             ws = new WebSocket(WS_URL);
             
             ws.onopen = () => {
+                ws.send(TOKEN); // First WebSocket message authenticates the connection.
                 const indicator = document.getElementById('ws-status');
                 if(indicator) {
                     indicator.classList.remove('bg-red-500', 'shadow-[0_0_8px_rgba(239,68,68,0.6)]');
@@ -187,7 +208,7 @@
         // NEW: Load Financial Data
         async function loadFinance() {
             try {
-                const res = await fetch(`${API}/admin/finance-report?token=${TOKEN}`);
+                const res = await adminFetch(`${API}/admin/finance-report`);
                 const data = await res.json();
                 document.getElementById('money-today').innerText = `₦${data.daily.toLocaleString()}`;
                 document.getElementById('money-month').innerText = `₦${data.monthly.toLocaleString()}`;
@@ -201,7 +222,7 @@
         async function loadAll() {
             try {
                 // Load Bookings
-                const bRes = await fetch(`${API}/admin/all-bookings?token=${TOKEN}`);
+                const bRes = await adminFetch(`${API}/admin/all-bookings`);
                 const bookings = await bRes.json();
                 const bookingsString = JSON.stringify(bookings);
                 
@@ -288,7 +309,7 @@
                 total_seats: parseInt(document.getElementById('t-seats').value),
                 price: parseFloat(document.getElementById('t-price').value)
             };
-            const res = await fetch(`${API}/admin/create-trip?token=${TOKEN}`, {
+            const res = await adminFetch(`${API}/admin/create-trip`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(payload)
@@ -297,20 +318,20 @@
         }
 
         async function approve(ref) {
-            const res = await fetch(`${API}/admin/approve/${ref}?token=${TOKEN}`, { method: 'POST' });
+            const res = await adminFetch(`${API}/admin/approve/${ref}`, { method: 'POST' });
             if(res.ok) { loadAll(); }
         }
 
         async function deleteTrip(id) {
             if(!confirm("Delete this ride?")) return;
-            const res = await fetch(`${API}/admin/delete-trip/${id}?token=${TOKEN}`, { method: 'DELETE' });
+            const res = await adminFetch(`${API}/admin/delete-trip/${id}`, { method: 'DELETE' });
             if(res.ok) loadAll();
         }
 
         async function updateBank(e) {
             e.preventDefault();
             const payload = { bank_name: document.getElementById('b-name').value, account_number: document.getElementById('b-num').value, account_name: "MARIO ADMIN" };
-            const res = await fetch(`${API}/admin/update-bank?token=${TOKEN}`, {
+            const res = await adminFetch(`${API}/admin/update-bank`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(payload)
@@ -318,7 +339,20 @@
             if(res.ok) alert("Bank Updated Successfully");
         }
 
-        function exportData() { window.location.href = `${API}/admin/export-bookings?token=${TOKEN}`; }
+        async function exportData() {
+            try {
+                const response = await adminFetch(`${API}/admin/export-bookings`);
+                if (!response.ok) throw new Error("Export request failed.");
+                const objectUrl = URL.createObjectURL(await response.blob());
+                const link = document.createElement("a");
+                link.href = objectUrl;
+                link.download = "bookings.csv";
+                link.click();
+                URL.revokeObjectURL(objectUrl);
+            } catch (error) {
+                alert(error.message || "Could not export bookings.");
+            }
+        }
 
         // Start initialization
         loadAll();

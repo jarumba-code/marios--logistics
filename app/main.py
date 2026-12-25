@@ -1,10 +1,12 @@
 import uuid
+import os
+import hmac
 import csv
 import io
 import random
 from datetime import date, datetime
 from typing import Optional
-from fastapi import FastAPI, APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, APIRouter, Depends, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -18,15 +20,23 @@ from .models import Booking, SystemSetting, Trip, Shipment
 load_dotenv()
 app = FastAPI(title="Mario's Logistics Enterprise API")
 
-# ADMIN CREDENTIALS
-ADMIN_TOKEN = "Collins3691@"
+# Admin credentials are supplied at runtime; never commit real credentials.
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
 
-# CORS MIDDLEWARE
+# Use an explicit allowlist instead of permitting every origin.
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080,http://127.0.0.1:8080",
+    ).split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=CORS_ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Admin-Token"],
 )
 
 # CREATE TABLES
@@ -38,7 +48,7 @@ class ConnectionManager:
         self.active_connections: list[WebSocket] = []
 
     async def connect(self, websocket: WebSocket):
-        await websocket.accept()
+        # The endpoint authenticates the socket before registering it here.
         self.active_connections.append(websocket)
 
     def disconnect(self, websocket: WebSocket):
@@ -144,8 +154,13 @@ def fetch_bank_settings(db: Session):
     }
 
 def verify_admin(token: Optional[str] = None) -> str:
-    """Verify admin token - accepts token as query parameter or header"""
-    if not token or token != ADMIN_TOKEN:
+    """Verify an admin token supplied through the X-Admin-Token header."""
+    if not ADMIN_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Admin authentication is not configured on this server.",
+        )
+    if not token or not hmac.compare_digest(token, ADMIN_TOKEN):
         raise HTTPException(status_code=401, detail="Unauthorized: Invalid Admin Token")
     return token
 
@@ -155,8 +170,18 @@ def verify_admin(token: Optional[str] = None) -> str:
 
 @app.websocket("/ws/admin")
 async def websocket_admin_endpoint(websocket: WebSocket):
-    await manager.connect(websocket)
+    await websocket.accept()
     try:
+        # Browser WebSocket APIs cannot set arbitrary authorization headers.
+        # Authenticate using the first message, before registering the socket.
+        token = await websocket.receive_text()
+        try:
+            verify_admin(token)
+        except HTTPException:
+            await websocket.close(code=1008, reason="Unauthorized")
+            return
+
+        await manager.connect(websocket)
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
@@ -267,13 +292,13 @@ def verify_status_polling(ref_code: str, db: Session = Depends(get_db)):
 # ============================================
 
 @app.get("/admin/all-bookings")
-def list_bookings(token: str, db: Session = Depends(get_db)):
+def list_bookings(token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """List all bookings - admin only"""
     verify_admin(token)
     return db.query(Booking).order_by(Booking.id.desc()).all()
 
 @app.post("/admin/approve/{ref_code}")
-def approve_booking(ref_code: str, token: str, db: Session = Depends(get_db)):
+def approve_booking(ref_code: str, token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Approve a booking after payment verified - admin only"""
     verify_admin(token)
     
@@ -296,7 +321,7 @@ def approve_booking(ref_code: str, token: str, db: Session = Depends(get_db)):
     }
 
 @app.post("/admin/create-trip")
-def create_trip(payload: TripCreate, token: str, db: Session = Depends(get_db)):
+def create_trip(payload: TripCreate, token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Create a new trip - admin only"""
     verify_admin(token)
     
@@ -314,7 +339,7 @@ def create_trip(payload: TripCreate, token: str, db: Session = Depends(get_db)):
     }
 
 @app.delete("/admin/delete-trip/{trip_id}")
-def delete_trip(trip_id: int, token: str, db: Session = Depends(get_db)):
+def delete_trip(trip_id: int, token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Delete a trip - admin only"""
     verify_admin(token)
     
@@ -328,7 +353,7 @@ def delete_trip(trip_id: int, token: str, db: Session = Depends(get_db)):
     return {"message": "Trip deleted successfully"}
 
 @app.post("/admin/update-bank")
-def update_bank(payload: BankUpdate, token: str, db: Session = Depends(get_db)):
+def update_bank(payload: BankUpdate, token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Update bank account settings - admin only"""
     verify_admin(token)
     
@@ -349,7 +374,7 @@ def update_bank(payload: BankUpdate, token: str, db: Session = Depends(get_db)):
     return {"message": "Bank information updated successfully"}
 
 @app.delete("/admin/delete/{ref_code}")
-def delete_booking(ref_code: str, token: str, db: Session = Depends(get_db)):
+def delete_booking(ref_code: str, token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Delete a booking - admin only"""
     verify_admin(token)
     
@@ -363,7 +388,7 @@ def delete_booking(ref_code: str, token: str, db: Session = Depends(get_db)):
     return {"message": "Booking deleted successfully"}
 
 @app.get("/admin/export-bookings")
-def export_bookings(token: str, db: Session = Depends(get_db)):
+def export_bookings(token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Export all bookings as CSV - admin only"""
     verify_admin(token)
     
@@ -391,7 +416,7 @@ def export_bookings(token: str, db: Session = Depends(get_db)):
     )
 
 @app.get("/admin/finance-report")
-def get_finance_report(token: str, db: Session = Depends(get_db)):
+def get_finance_report(token: Optional[str] = Header(default=None, alias="X-Admin-Token"), db: Session = Depends(get_db)):
     """Get finance summary (daily, monthly, and total) - admin only"""
     verify_admin(token)
     
